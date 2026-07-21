@@ -22,6 +22,17 @@ CATEGORY_WEIGHT = {
     "ADVERSE_MEDIA": 0.70,
 }
 
+# Tokens corporativos genéricos: sozinhos, não sustentam um match por
+# token_set ("DISTRIBUIDORA X" vs "DISTRIBUIDORA Y" não é a mesma empresa).
+GENERIC_TOKENS = {
+    "DISTRIBUIDORA", "CONSTRUTORA", "CONSULTORIA", "COMERCIO", "COMERCIAL",
+    "SERVICOS", "SERVICO", "INDUSTRIA", "INDUSTRIAL", "TRANSPORTES",
+    "TRANSPORTE", "ENGENHARIA", "EMPREENDIMENTOS", "REPRESENTACOES",
+    "ASSESSORIA", "ADMINISTRACAO", "PARTICIPACOES", "INCORPORADORA",
+    "IMPORTACAO", "EXPORTACAO", "LOGISTICA", "TECNOLOGIA", "SOLUCOES",
+    "GRUPO", "BRASIL", "NACIONAL", "COMPANY", "INTERNATIONAL", "TRADING",
+}
+
 
 @dataclass
 class ScreeningResult:
@@ -72,17 +83,25 @@ class ScreeningEngine:
             by_id = {r["id"]: r for r in candidates}
             already = {h["watchlist_id"] for h in res.hits}
             best: dict[int, float] = {}
-            # token_sort: robusto a ordem; token_set (com leve desconto):
-            # robusto a nomes parciais ("Viktor Bout" vs nome completo).
-            # token_set exige >=2 tokens na consulta para não casar sobrenome solto.
+            qt = set(qn.split())
+            # token_sort: robusto a ordem. token_set (com leve desconto):
+            # robusto a nomes parciais ("Viktor Bout" vs nome completo) — mas
+            # perigoso com nomes curtos: "MARIA" é subconjunto de qualquer
+            # Maria. Por isso ele só vale quando AMBOS os lados têm >=2
+            # tokens e o overlap tem ao menos um token não-genérico.
             scorers = [(fuzz.token_sort_ratio, 1.0)]
-            if len(qn.split()) >= 2:
+            if len(qt) >= 2:
                 scorers.append((fuzz.token_set_ratio, 0.97))
             for scorer, factor in scorers:
+                is_set = scorer is fuzz.token_set_ratio
                 for _, score, wid in process.extract(
                     qn, choices, scorer=scorer,
                     limit=self.max_candidates, score_cutoff=self.t_review,
                 ):
+                    if is_set:
+                        ct = set(by_id[wid]["name_norm"].split())
+                        if len(ct) < 2 or not ((qt & ct) - GENERIC_TOKENS):
+                            continue
                     s = score * factor
                     if s >= self.t_review:
                         best[wid] = max(best.get(wid, 0.0), s)
