@@ -53,10 +53,10 @@ def main():
 
     if args.ofac:
         store.clear_source("OFAC")
-        store.add_entries(C.load_ofac_sdn(Path(args.ofac).read_text(errors="ignore")))
+        store.add_entries(C.load_ofac_sdn(Path(args.ofac).read_text(encoding="utf-8", errors="ignore")))
     if args.un:
         store.clear_source("ONU")
-        store.add_entries(C.load_un_consolidated(Path(args.un).read_text()))
+        store.add_entries(C.load_un_consolidated(Path(args.un).read_text(encoding="utf-8", errors="ignore")))
     if args.portal_key:
         for ep, src in (("ceis", "CEIS"), ("cnep", "CNEP")):
             store.clear_source(src)
