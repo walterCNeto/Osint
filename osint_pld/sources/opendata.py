@@ -141,10 +141,14 @@ def download_urls(ref: date | None = None) -> dict[str, list[str]]:
     nem toda data tem arquivo, então tentamos os últimos dias)."""
     ref = ref or date.today()
     days = [ref - timedelta(days=i) for i in range(0, 7)]
+    months, m = [], ref.replace(day=1)
+    for _ in range(8):  # PEP é mensal e a publicação pode atrasar
+        months.append(m)
+        m = (m - timedelta(days=1)).replace(day=1)
     return {
         "ceis": [f"{BASE_URL}/ceis/{d:%Y%m%d}" for d in days],
         "cnep": [f"{BASE_URL}/cnep/{d:%Y%m%d}" for d in days],
-        "pep": [f"{BASE_URL}/pep/{d:%Y%m}" for d in (ref, ref.replace(day=1) - timedelta(days=1))],
+        "pep": [f"{BASE_URL}/pep/{d:%Y%m}" for d in months],
     }
 
 
