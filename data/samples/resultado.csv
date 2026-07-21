@@ -1,0 +1,9 @@
+nome,decisao,n_hits,top_hit,fonte,score
+Joao Carlos Ferreira Lima,BLOCK,1,Joao Carlos Ferreira Lima,CEIS,100.0
+JOÃO C. FERREIRA LIMA,MANUAL_REVIEW,1,Joao Carlos Ferreira Lima,CEIS,91.9
+Construtora Horizonte Azul,ENHANCED_DUE_DILIGENCE,1,Construtora Horizonte Azul Ltda,CEIS,100.0
+Maria Aparecida de Souza Cardoso,ENHANCED_DUE_DILIGENCE,1,Maria Aparecida Souza Cardoso,PORTAL_PEP,100.0
+Viktor Bout,BLOCK,1,Viktor Anatolyevich Bout,OFAC,97.0
+Tecnoserv Solucoes TI,ENHANCED_DUE_DILIGENCE,1,TecnoServ Solucoes em TI Ltda,CNEP,97.0
+Ana Beatriz Rocha Mendes,APPROVE,0,,,
+Padaria Estrela do Sul Ltda,APPROVE,0,,,
