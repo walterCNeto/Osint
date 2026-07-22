@@ -1,1 +1,8 @@
-__pycache__/echo *.pycecho *.dbecho resultado*.csvecho meus_clientes*.csvecho data/dumps/echo data/reais/echo .env
+__pycache__/
+*.pyc
+*.db
+resultado*.csv
+meus_clientes*.csv
+data/dumps/
+data/reais/
+.env
