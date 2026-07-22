@@ -43,7 +43,9 @@ def doc_hash(doc: str) -> str:
 
 class Store:
     def __init__(self, path: str | Path = "osint_pld.db"):
-        self.conn = sqlite3.connect(str(path))
+        # check_same_thread=False: o FastAPI roda endpoints em threadpool;
+        # para leitura + escritas curtas de log isso é seguro no SQLite.
+        self.conn = sqlite3.connect(str(path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.executescript(SCHEMA)
 
